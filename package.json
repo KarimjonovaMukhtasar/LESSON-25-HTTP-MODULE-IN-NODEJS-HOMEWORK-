@@ -1,0 +1,21 @@
+{
+  "name": "lesson-25-http-module-homework",
+  "version": "1.0.0",
+  "description": "",
+  "main": "bookService.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KarimjonovaMukhtasar/LESSON-25-HTTP-MODULE-IN-NODEJS-HOMEWORK-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/KarimjonovaMukhtasar/LESSON-25-HTTP-MODULE-IN-NODEJS-HOMEWORK-/issues"
+  },
+  "homepage": "https://github.com/KarimjonovaMukhtasar/LESSON-25-HTTP-MODULE-IN-NODEJS-HOMEWORK-#readme"
+}
