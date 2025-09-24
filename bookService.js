@@ -54,17 +54,18 @@ const server = http.createServer(async (req, res) => {
     // { "message": "Kitob topilmadi" }
 
     else if (method === "get" && url.startsWith("/books/")) {
-        const id = parseInt(url.split("/")[2], 10)
+        const id = String(url.split("/")[2].trim())
         const searchedBook = await findOne(id)
-        if (searchedBook) {
+        if (searchedBook !== null) {
             res.writeHead(200, { "content-type": "application/json" })
             res.write(JSON.stringify(searchedBook))
             res.end()
         }
         else {
             res.writeHead(404, { "content-type": "application/json" })
-            res.write("NOT FOUND SUCH AN ID NUMBERED BOOK, Sorry!")
+            res.write(JSON.stringify({ error: "BAD REQUEST, CHECK AGAIN" }))
             res.end()
+            return
         }
     }
     // STEP 3
@@ -85,10 +86,17 @@ const server = http.createServer(async (req, res) => {
         req.on("end", async () => {
             try {
                 const data = await JSON.parse(body)
-                if (!body.hasOwnProperty("title") || !body.hasOwnProperty("author") || body.hasOwnProperty("year")) {
+                if (!data.hasOwnProperty("title") || !data.hasOwnProperty("author") || !data.hasOwnProperty("year")) {
                     res.writeHead(400, { "content-type": "application/json" })
-                    res.write("BAD REQUEST, CHECK ALL PROPERTIES OF A NEW BOOK!")
+                    res.write(JSON.stringify({ error: "BAD REQUEST, CHECK ALL PROPERTIES OF A NEW BOOK!" }))
                     res.end()
+                    return;
+                }
+                else if (data.title === null || data.author === null || data.year === null) {
+                    res.writeHead(400, { "content-type": "application/json" })
+                    res.write(JSON.stringify({ error: "BAD REQUEST, CHECK ALL PROPERTIES OF A NEW BOOK ARE FILLED!!" }))
+                    res.end()
+                    return;
                 }
                 else {
                     const books = await saveData(data)
@@ -98,8 +106,9 @@ const server = http.createServer(async (req, res) => {
                 }
             } catch (err) {
                 res.writeHead(400, { "content-type": "application/json" })
-                res.write("Invalid JSON Format  ", err.message)
+                res.write(JSON.stringify({ error: "INVALID JSON FORMAT!" }))
                 res.end()
+                return;
             }
         })
     }
@@ -111,7 +120,7 @@ const server = http.createServer(async (req, res) => {
     // Javob:
     // { "id": "xyz789", "title": "Node.js Advanced", "author": "Jane Doe", "year": 2025 }
     else if (method === "put" && url.startsWith("/books/")) {
-        const id = parseInt(url.split("/")[2], 10)
+        const id = String(url.split("/")[2].trim())
         let body = ""
         req.on("data", (chunk) => {
             body += chunk
@@ -120,20 +129,22 @@ const server = http.createServer(async (req, res) => {
             try {
                 const data = await JSON.parse(body)
                 const books = await update(id, data)
-                if (books) {
+                if (books !== null) {
                     res.writeHead(200, { "content-type": "application/json" })
                     res.write(JSON.stringify(books))
                     res.end()
                 }
                 else {
                     res.writeHead(404, { "content-type": "application/json" })
-                    res.write("NOT FOUND SUCH AN ID NUMBERED BOOK, Sorry!")
+                    res.write(JSON.stringify({ error: "NOT FOUND SUCH AN ID NUMBERED BOOK, Sorry!" }))
                     res.end()
+                    return;
                 }
             } catch (err) {
                 res.writeHead(400, { "content-type": "application/json" })
-                res.write("Invalid JSON Format   ", err.message)
+                res.write(JSON.stringify({ error: "INVALID JSON FORMAT!" }))
                 res.end()
+                return;
             }
 
         })
@@ -144,27 +155,28 @@ const server = http.createServer(async (req, res) => {
     // Javob:
     // { "message": "Kitob o‘chirildi"}
     else if (method === "delete" && url.startsWith("/books/")) {
-        const id = parseInt(url.split("/")[2], 10)
+        const id = String(url.split("/")[2].trim())
         const DeletingBook = await deleteOne(id)
-        if (DeletingBook) {
-            res.writeHead(200, { "content-type": "application/json" })
+        if (DeletingBook !== null) {
+            res.writeHead(200, {"content-type": "application/json"})
             res.write(JSON.stringify(DeletingBook))
             res.end()
         }
         else {
             res.writeHead(404, { "content-type": "application/json" })
-            res.write("NOT FOUND SUCH AN ID NUMBERED BOOK to delete, Sorry!")
+            res.write(JSON.stringify({ error: "NOT FOUND SUCH AN ID NUMBERED BOOK, Sorry!" }))
             res.end()
+            return;
         }
     }
-    else{
+    else {
         res.writeHead(404, { "content-type": "application/json" })
-            res.write("NOT FOUND SUCH AN method, Sorry!")
-            res.end()
+        res.write(JSON.stringify({ error: "NOT FOUND SUCH A METHOD, Sorry!" }))
+        res.end()
+        return;
     }
 })
-
-server.listen(3000, ()=>{
+server.listen(3000, () => {
     console.log("Server is running on port 3000")
 })
 
